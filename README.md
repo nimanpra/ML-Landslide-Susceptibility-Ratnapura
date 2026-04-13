@@ -80,7 +80,7 @@ pip install -r requirements.txt
 1. **Data acquisition:** Download Sentinel-1/2 imagery from Copernicus Open Access Hub, SRTM DEM from USGS EarthExplorer, and ERA5-Land data from the Climate Data Store. Place raw files in `data/raw/`.
 2. **Feature extraction:** Run `extract_conditioning_factors.py` to derive 14 conditioning factors from multi-source data.
 3. **Inventory preparation:** Run `prepare_inventory.py` to compile the landslide inventory (552 points) and generate balanced non-landslide samples with 500 m buffer distance.
-4. **Model training:** Run `train_evaluate.py` to train all 7 models with hyperparameters optimized via grid search with 5-fold stratified cross-validation.
+4. **Model training:** Run `train_evaluate.py` to train all 7 models with Bayesian hyperparameter optimization and 5-fold stratified cross-validation.
 5. **Analysis:** Run `feature_importance.py` for built-in and permutation-based feature ranking.
 6. **Visualization:** Run `generate_figures.py` to reproduce all manuscript figures.
 

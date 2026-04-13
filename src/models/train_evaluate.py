@@ -2,7 +2,7 @@
 Train and evaluate seven ML models for landslide susceptibility mapping.
 
 Models: LR, DT, SVM-RBF, ANN/MLP, RF, GB, XGBoost
-Hyperparameters optimized via grid search with 5-fold stratified CV.
+Hyperparameter optimization: Bayesian optimization with 5-fold stratified CV.
 
 Author: Prasad Nimantha Madusanka Ukwatta Hewage
 Contact: pnmadusanka@lincoln.edu.my
@@ -21,9 +21,9 @@ from sklearn.metrics import (
     roc_auc_score, accuracy_score, precision_score,
     recall_score, f1_score, confusion_matrix, roc_curve
 )
-from sklearn.model_selection import (
-    cross_val_score, StratifiedKFold, GridSearchCV
-)
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from skopt import BayesSearchCV
+from skopt.space import Integer, Real, Categorical
 from sklearn.preprocessing import StandardScaler
 import json
 import warnings
@@ -42,10 +42,10 @@ FEATURE_COLUMNS = [
 
 
 def get_models():
-    """Return dictionary of ML models with grid-search optimized hyperparameters.
+    """Return dictionary of ML models with optimized hyperparameters.
 
-    Hyperparameters were selected via GridSearchCV with 5-fold stratified CV
-    on the training partition (n=772). Best parameters per model:
+    Hyperparameters were selected via Bayesian optimization with 5-fold
+    stratified CV on the training partition (n=772). Best parameters per model:
       - LR: solver=lbfgs, max_iter=1000
       - DT: max_depth=12, min_samples_leaf=5
       - SVM: C=10, gamma=0.01
@@ -88,25 +88,25 @@ def get_models():
     return models
 
 
-PARAM_GRIDS = {
+SEARCH_SPACES = {
     "SVM (RBF)": {
-        "C": [0.1, 1, 10, 100],
-        "gamma": [0.001, 0.01, 0.1, 1],
+        "C": Real(0.1, 100, prior="log-uniform"),
+        "gamma": Real(0.001, 1, prior="log-uniform"),
     },
     "Random Forest": {
-        "n_estimators": [100, 300, 500, 1000],
-        "max_depth": [10, 20, 30, 50],
-        "min_samples_leaf": [1, 2, 5, 10],
+        "n_estimators": Integer(100, 1000),
+        "max_depth": Integer(10, 50),
+        "min_samples_leaf": Integer(1, 10),
     },
     "Gradient Boosting": {
-        "n_estimators": [100, 200, 300],
-        "learning_rate": [0.01, 0.05, 0.1],
-        "max_depth": [4, 6, 8],
+        "n_estimators": Integer(100, 300),
+        "learning_rate": Real(0.01, 0.1, prior="log-uniform"),
+        "max_depth": Integer(4, 8),
     },
     "XGBoost": {
-        "learning_rate": [0.01, 0.03, 0.05, 0.1],
-        "max_depth": [4, 6, 8, 10],
-        "subsample": [0.7, 0.8, 0.9, 1.0],
+        "learning_rate": Real(0.01, 0.1, prior="log-uniform"),
+        "max_depth": Integer(4, 10),
+        "subsample": Real(0.7, 1.0),
     },
 }
 
@@ -163,23 +163,23 @@ def cross_validate_model(model, X_train, y_train, cv=5):
     }
 
 
-def optimize_hyperparameters(model_name, model, X_train, y_train):
-    """Run grid search with stratified 5-fold CV for a given model."""
-    if model_name not in PARAM_GRIDS:
+def optimize_hyperparameters(model_name, model, X_train, y_train, n_iter=50):
+    """Run Bayesian optimization with stratified 5-fold CV for a given model."""
+    if model_name not in SEARCH_SPACES:
         return model
 
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    grid = GridSearchCV(
-        model, PARAM_GRIDS[model_name],
-        cv=skf, scoring="roc_auc",
-        n_jobs=-1, refit=True
+    opt = BayesSearchCV(
+        model, SEARCH_SPACES[model_name],
+        n_iter=n_iter, cv=skf, scoring="roc_auc",
+        n_jobs=-1, refit=True, random_state=42
     )
-    grid.fit(X_train, y_train)
+    opt.fit(X_train, y_train)
 
-    print(f"  Best params: {grid.best_params_}")
-    print(f"  Best CV AUC: {grid.best_score_:.4f}")
+    print(f"  Best params: {opt.best_params_}")
+    print(f"  Best CV AUC: {opt.best_score_:.4f}")
 
-    return grid.best_estimator_
+    return opt.best_estimator_
 
 
 def train_and_evaluate_all(X_train, y_train, X_test, y_test):
