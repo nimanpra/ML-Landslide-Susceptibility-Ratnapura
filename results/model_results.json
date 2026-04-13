@@ -1,0 +1,65 @@
+{
+  "Logistic Regression": {
+    "auc_roc": 0.7871,
+    "accuracy": 0.7289,
+    "precision": 0.7111,
+    "recall": 0.7711,
+    "f1_score": 0.7399,
+    "cv_mean_auc": 0.7557,
+    "cv_std_auc": 0.0189
+  },
+  "Decision Tree": {
+    "auc_roc": 0.7467,
+    "accuracy": 0.6717,
+    "precision": 0.6887,
+    "recall": 0.6265,
+    "f1_score": 0.6562,
+    "cv_mean_auc": 0.7397,
+    "cv_std_auc": 0.0299
+  },
+  "SVM (RBF)": {
+    "auc_roc": 0.7462,
+    "accuracy": 0.6687,
+    "precision": 0.6667,
+    "recall": 0.6747,
+    "f1_score": 0.6707,
+    "cv_mean_auc": 0.7686,
+    "cv_std_auc": 0.0287
+  },
+  "ANN (MLP)": {
+    "auc_roc": 0.8038,
+    "accuracy": 0.738,
+    "precision": 0.7112,
+    "recall": 0.8012,
+    "f1_score": 0.7535,
+    "cv_mean_auc": 0.739,
+    "cv_std_auc": 0.0213
+  },
+  "Random Forest": {
+    "auc_roc": 0.8346,
+    "accuracy": 0.7349,
+    "precision": 0.6875,
+    "recall": 0.8614,
+    "f1_score": 0.7647,
+    "cv_mean_auc": 0.8012,
+    "cv_std_auc": 0.0212
+  },
+  "Gradient Boosting": {
+    "auc_roc": 0.8237,
+    "accuracy": 0.7108,
+    "precision": 0.6823,
+    "recall": 0.7892,
+    "f1_score": 0.7318,
+    "cv_mean_auc": 0.8074,
+    "cv_std_auc": 0.0255
+  },
+  "XGBoost": {
+    "auc_roc": 0.8023,
+    "accuracy": 0.7108,
+    "precision": 0.6862,
+    "recall": 0.7771,
+    "f1_score": 0.7288,
+    "cv_mean_auc": 0.7988,
+    "cv_std_auc": 0.0244
+  }
+}
